@@ -56,3 +56,4 @@ function(add_structure)
 endfunction()
 
 add_subdirectory(vector)
+add_subdirectory(forward_list)

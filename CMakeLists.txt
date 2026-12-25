@@ -56,3 +56,6 @@ function(add_structure)
 endfunction()
 
 add_subdirectory(vector)
+add_subdirectory(stack)
+add_subdirectory(queue)
+add_subdirectory(tasks)

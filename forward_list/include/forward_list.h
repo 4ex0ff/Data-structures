@@ -23,6 +23,7 @@ public:
 	private:
 		Node* cur = nullptr;
 		friend class const_iterator;
+		friend class ForwardList;
 	public:
 		iterator(Node* cur = nullptr) : cur(cur) {}
 
@@ -223,33 +224,19 @@ public:
 		cur->next = nullptr;
 	}
 
-	void insert(size_t pos, const T& value) {
-		if (pos > size()) throw std::out_of_range("Index is out of range");
-		if (pos == 0) {
-			push_front(value);
-			return;
-		}
-		Node* prev = first;
-		for (size_t i = 0; i + 1 < pos; ++i) {
-			prev = prev->next;
-		}
-		Node* tmp = new Node(value, prev->next);
-		prev->next = tmp;
+	iterator insert_after(iterator pos, const T& value) {
+		if (pos == end()) throw std::out_of_range("Iterator is out of range");
+		Node* tmp = new Node(value, pos.cur->next);
+		pos.cur->next = tmp;
+		return iterator(tmp);
 	}
 
-	void erase(size_t pos) {
-		if (pos >= size()) throw std::out_of_range("Index is out of range");
-		if (pos == 0) {
-			pop_front();
-			return;
-		}
-		Node* prev = first;
-		for (size_t i = 0; i + 1 < pos; ++i) {
-			prev = prev->next;
-		}
-		Node* node = prev->next;
-		prev->next = node->next;
-		delete node;
+	iterator erase_after(iterator pos) {
+		if (pos == end() || pos.cur->next == nullptr) throw std::out_of_range("Iterator is out of range");
+		Node* tmp = pos.cur->next;
+		pos.cur->next = tmp->next;
+		delete tmp;
+		return iterator(pos.cur->next);
 	}
 
 	// Запросы

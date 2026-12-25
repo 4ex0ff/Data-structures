@@ -121,29 +121,65 @@ TEST(ForwardList, can_convert_iterator_to_const_iterator) {
 	EXPECT_EQ(4, *cit);
 }
 
-// Вставка и удаление по позиции
-TEST(ForwardList, can_insert_at_begin_middle_end) {
+// Вставка и удаление по итератору
+TEST(ForwardList, can_insert_after_begin) {
 	ForwardList<int> list;
 	list.push_back(1);
 	list.push_back(3);
-	list.insert(0, 0);
-	list.insert(2, 2);
-	list.insert(4, 4);
-	const int expected[] = { 0, 1, 2, 3, 4 };
-	expect_values(list, expected, 5);
+	auto inserted = list.insert_after(list.begin(), 2);
+	EXPECT_EQ(2, *inserted);
+	const int expected[] = { 1, 2, 3 };
+	expect_values(list, expected, 3);
 }
 
-TEST(ForwardList, can_erase_at_begin_middle_end) {
+TEST(ForwardList, can_insert_after_last) {
+	ForwardList<int> list;
+	list.push_back(1);
+	list.push_back(2);
+	auto it = list.begin();
+	++it;
+	auto inserted = list.insert_after(it, 3);
+	EXPECT_EQ(3, *inserted);
+	const int expected[] = { 1, 2, 3 };
+	expect_values(list, expected, 3);
+}
+
+TEST(ForwardList, can_insert_after_returned_iterator) {
+	ForwardList<int> list;
+	list.push_back(1);
+	list.push_back(2);
+	auto it = list.insert_after(list.begin(), 20);
+	it = list.insert_after(it, 30);
+	EXPECT_EQ(30, *it);
+	const int expected[] = { 1, 20, 30, 2 };
+	expect_values(list, expected, 4);
+}
+
+TEST(ForwardList, can_erase_after_begin) {
+	ForwardList<int> list;
+	list.push_back(1);
+	list.push_back(2);
+	list.push_back(3);
+	auto it = list.begin();
+	auto next = list.erase_after(it);
+	EXPECT_EQ(1, *it);
+	EXPECT_EQ(3, *next);
+	const int expected[] = { 1, 3 };
+	expect_values(list, expected, 2);
+}
+
+TEST(ForwardList, can_erase_after_chain) {
 	ForwardList<int> list;
 	list.push_back(1);
 	list.push_back(2);
 	list.push_back(3);
 	list.push_back(4);
-	list.erase(0);
-	list.erase(1);
-	list.erase(1);
-	const int expected[] = { 2 };
-	expect_values(list, expected, 1);
+	auto it = list.begin();
+	it = list.erase_after(it);
+	it = list.erase_after(it);
+	EXPECT_TRUE(it == list.end());
+	const int expected[] = { 1, 3 };
+	expect_values(list, expected, 2);
 }
 
 // Исключения
@@ -164,18 +200,25 @@ TEST(ForwardList, throws_on_pop_back_empty) {
 	ASSERT_THROW(list.pop_back(), std::out_of_range);
 }
 
-TEST(ForwardList, throws_on_insert_out_of_range) {
+TEST(ForwardList, throws_on_insert_after_end) {
 	ForwardList<int> list;
 	list.push_back(1);
-	list.push_back(2);
-	ASSERT_THROW(list.insert(3, 5), std::out_of_range);
+	ASSERT_THROW(list.insert_after(list.end(), 5), std::out_of_range);
 }
 
-TEST(ForwardList, throws_on_erase_out_of_range) {
+TEST(ForwardList, throws_on_erase_after_end) {
+	ForwardList<int> list;
+	list.push_back(1);
+	ASSERT_THROW(list.erase_after(list.end()), std::out_of_range);
+}
+
+TEST(ForwardList, throws_on_erase_after_last) {
 	ForwardList<int> list;
 	list.push_back(1);
 	list.push_back(2);
-	ASSERT_THROW(list.erase(2), std::out_of_range);
+	auto it = list.begin();
+	++it;
+	ASSERT_THROW(list.erase_after(it), std::out_of_range);
 }
 
 // Копирование
